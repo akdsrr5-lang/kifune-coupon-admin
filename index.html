@@ -326,9 +326,9 @@ const TYPE_INFO = {
 };
 
 async function api(action, params = {}) {
-  const payload = JSON.stringify({ password: ADMIN_PASS, action, ...params });
-  const url = GAS_URL + '?payload=' + encodeURIComponent(payload);
-  const res = await fetch(url, { method: 'GET' });
+  // 合言葉をURLに載せないよう、POSTの本文で送る
+  const payload = JSON.stringify({ adminRequest: true, password: ADMIN_PASS, action, ...params });
+  const res = await fetch(GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: payload });
   const json = await res.json();
   if (!json.ok) {
     if (json.error === 'auth') {
