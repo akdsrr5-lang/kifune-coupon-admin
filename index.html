@@ -333,7 +333,7 @@ async function api(action, params = {}) {
   if (!json.ok) {
     if (json.error === 'auth') {
       ADMIN_PASS = '';
-      sessionStorage.removeItem('kifunePass');
+      localStorage.removeItem('kifunePass');
     }
     throw new Error(json.error || '不明なエラー');
   }
@@ -348,7 +348,9 @@ async function doLogin() {
   ADMIN_PASS = pass;
   try {
     await api('customers');
-    sessionStorage.setItem('kifunePass', pass);
+    // ログインから1時間はこの端末で合言葉を覚えておく
+    localStorage.setItem('kifunePass', pass);
+    localStorage.setItem('kifunePassAt', String(Date.now()));
     document.getElementById('loginScreen').style.display = 'none';
     errEl.textContent = '';
   } catch(e) {
@@ -358,12 +360,14 @@ async function doLogin() {
 }
 
 (function autoLogin() {
-  const saved = sessionStorage.getItem('kifunePass');
+  const at = Number(localStorage.getItem('kifunePassAt') || 0);
+  if (Date.now() - at > 3600000) { localStorage.removeItem('kifunePass'); localStorage.removeItem('kifunePassAt'); }
+  const saved = localStorage.getItem('kifunePass');
   if (saved) {
     ADMIN_PASS = saved;
     api('customers').then(() => {
       document.getElementById('loginScreen').style.display = 'none';
-    }).catch(() => { ADMIN_PASS = ''; sessionStorage.removeItem('kifunePass'); });
+    }).catch(() => { ADMIN_PASS = ''; localStorage.removeItem('kifunePass'); });
   }
 })();
 
