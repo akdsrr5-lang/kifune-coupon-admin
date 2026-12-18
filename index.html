@@ -310,6 +310,8 @@
 <div class="toast" id="toast"></div>
 
 <script>
+// プラットホームから開いたとき：URLの#k=の合言葉を受け取って保存し、URLからすぐ消す
+(function(){try{var m=location.hash.match(/(?:^#|&)k=([^&]*)/);if(!m)return;localStorage.setItem("kifunePass",decodeURIComponent(m[1]));localStorage.setItem("kifunePassAt",String(Date.now()));history.replaceState(null,"",location.pathname+location.search);window.__fromPlatform=true;}catch(e){}})();
 const GAS_URL = 'https://script.google.com/macros/s/AKfycbzeASt_x37_YSbxQtKLyeWMzyib_ExBXlvwDriyysP1pMkrYbm3CezvlyzDwbuS5SIb/exec';
 
 let ADMIN_PASS = '';
